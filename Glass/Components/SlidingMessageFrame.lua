@@ -263,7 +263,18 @@ function SlidingMessageFrameMixin:Init(chatFrame, window)
     self:RawHook(chatFrame, "SetShown", function (frame, shown)
       if shown then frame:Show() else frame:Hide() end
     end, true)
-    chatFrame:Hide()
+    -- Hiding Blizzard's frame here only transfers rendering to Glass. Mainline's
+    -- OnHide saves the window as hidden, so preserve the General window's setting.
+    if chatFrame == _G.ChatFrame1 and _G.GetChatWindowInfo and _G.SetChatWindowShown then
+      local id = chatFrame:GetID()
+      local wasShown = select(7, _G.GetChatWindowInfo(id))
+      chatFrame:Hide()
+      if wasShown and not select(7, _G.GetChatWindowInfo(id)) then
+        _G.SetChatWindowShown(id, true)
+      end
+    else
+      chatFrame:Hide()
+    end
   end
 end
 
